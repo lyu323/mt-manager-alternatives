@@ -1,0 +1,2 @@
+dda1fa7f9135a183c5bd55d4dbe41fcbcac4d2fcbacd3093b83b768ee682f931  OpenManager-v3.6.1-release.apk
+99b77d329f587f9855e6fe1e01c588a69569cf362136c80fa41eb30eb30da7ef  OpenManager-v3.6.1-debug.apk
