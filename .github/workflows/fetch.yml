@@ -1,0 +1,46 @@
+name: fetch-apks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载四个项目的官方 APK
+        shell: bash
+        run: |
+          set -e
+          mkdir -p apks
+          D=apks
+          curl -fsSL --retry 3 -o "$D/MP-Manager-1.1.2.apk" \
+            https://github.com/AbdurazaaqMohammed/MP-Manager/releases/download/1.1.2/MP-Manager.1.1.2.apk
+          curl -fsSL --retry 3 -o "$D/SHA256SUMS-Strata.txt" \
+            https://github.com/CluvexStudio/Strata/releases/download/v1.0.0/SHA256SUMS.txt
+          curl -fsSL --retry 3 -o "$D/Strata-v1.0.0-arm64-v8a.apk" \
+            https://github.com/CluvexStudio/Strata/releases/download/v1.0.0/Strata-v1.0.0-arm64-v8a.apk
+          curl -fsSL --retry 3 -o "$D/Strata-v1.0.0-universal.apk" \
+            https://github.com/CluvexStudio/Strata/releases/download/v1.0.0/Strata-v1.0.0-universal.apk
+          curl -fsSL --retry 3 -o "$D/FreeFileManager-v1.7.2.apk" \
+            https://github.com/cubewhy/FreeFileManager/releases/download/v1.7.2/app-release.apk
+          curl -fsSL --retry 3 -o "$D/SHA256SUMS-OpenManager.txt" \
+            https://github.com/uamo11/OpenManager/releases/download/v3.6.1/SHA256SUMS.txt
+          curl -fsSL --retry 3 -o "$D/OpenManager-v3.6.1-release.apk" \
+            https://github.com/uamo11/OpenManager/releases/download/v3.6.1/OpenManager-v3.6.1-release.apk
+          echo "=== 官方校验文件 ==="
+          cat "$D/SHA256SUMS-Strata.txt"
+          cat "$D/SHA256SUMS-OpenManager.txt"
+          echo "=== 本地 SHA256 ==="
+          sha256sum "$D"/*.apk
+          ls -la "$D"
+      - name: 回写仓库
+        run: |
+          git config user.name lyu323
+          git config user.email lyu323@users.noreply.github.com
+          git add apks
+          git commit -m "归档四个项目官方 APK [skip ci]" || echo "无变更"
+          git push
